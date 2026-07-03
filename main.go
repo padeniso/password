@@ -2,30 +2,45 @@ package main
 
 import (
 	"demo/password/account"
-	"demo/password/files"
 	"fmt"
+
+	"github.com/fatih/color"
 )
 
 func main() {
+	vault := account.NewVault()
 	variant := getMenu()
 	switch variant {
 	case 1:
-		createAccount()
+		createAccount(vault)
 	case 2:
-		findAccount()
+		findAccount(vault)
 	case 3:
-		deleteAccount()
+		deleteAccount(vault)
 	case 4:
 		break
 	}
 
 }
 
-func findAccount() {
+func findAccount(vault *account.Vault) {
+	url := promptData("Введите URL для поиска")
+	accounts := vault.FindAccountByUrl(url)
+	for _, account := range accounts {
+		account.Output()
+
+	}
 
 }
 
-func deleteAccount() {
+func deleteAccount(vault *account.Vault) {
+	url := promptData("Введите URL для удаления")
+	isDeleted := vault.DeleteAccountByUrl(url)
+	if isDeleted {
+		color.Green("Удалено")
+	} else {
+		color.Red("Не найдено")
+	}
 
 }
 
@@ -47,7 +62,7 @@ func getMenu() int {
 	return variant
 }
 
-func createAccount() {
+func createAccount(vault *account.Vault) {
 	login := promptData("Enter the login: ")
 	password := promptData("Enter the password: ")
 	url := promptData("Enter the URL: ")
@@ -56,18 +71,20 @@ func createAccount() {
 		fmt.Println("Incorrect URL or login format")
 		return
 	}
-	file, err := myAccount.ToBytes()
-	if err != nil {
-		fmt.Println("Unable to transform to JSON")
-		return
-	}
-	files.WriteFile(file, "data.json")
+	vault = account.NewVault()
+	vault.AddAccount((*myAccount))
 
 }
 
-func promptData(prompt string) string {
-	fmt.Print(prompt + ": ")
-	var res string
+func promptData(prompt string) (res string) {
+	// for i, line := range prompt {
+	// 	if i == len(prompt)-1 {
+	// 		fmt.Printf("%v: ", line)
+	// 	} else {
+	// 		fmt.Println(line)
+	// 	}
+	// }
+	fmt.Println(prompt)
 	fmt.Scanln(&res)
 	return res
 }
